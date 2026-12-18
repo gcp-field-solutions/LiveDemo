@@ -144,7 +144,7 @@ def main() -> None:
         ),
         sample(
             'cap-cmn', '入门 · 普通话', '对着麦说',
-            '点开始听写，对着麦克风说话。模型是 gemini-3.5-transcribe-live-preview，区域 global。',
+            '点开始听写，对着麦克风说话。模型是 gemini-transcribe-live-1，区域 us / eu。',
             'transcribe', '对着麦克风说普通话。',
             language='cmn-Hans-CN',
         ),
@@ -168,7 +168,7 @@ def main() -> None:
         ),
         sample(
             'cap-ja', '对照 · 日本語', '对着麦说',
-            'ja-JP 在 3.5 Transcribe 语言表是 Supported。',
+            'ja-JP 在 Transcribe 1 语言表是 Supported。',
             'transcribe', 'マイクに向かって日本語で話してください。',
             language='ja-JP',
         ),

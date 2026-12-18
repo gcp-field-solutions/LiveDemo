@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "checked_at": "2026-12-18",
+  "project": "LiveDemo",
+  "models": [
+    {
+      "id": "gemini-3.8-live",
+      "api": "Gemini platform · Live API · ADC",
+      "stage": "GA",
+      "status": "active",
+      "retirement_date": "2027-09-25",
+      "retirement_kind": "not_before",
+      "replacement": null,
+      "notes": "对话与打字的新默认。支持 us / eu / us-central1 / asia-south1。Live Avatar 为另外的集成，本 Demo 仍输出音频。",
+      "sources": [
+        "https://docs.cloud.google.com/gemini/platform/models/gemini/3-8-live",
+        "https://docs.cloud.google.com/gemini/platform/models/model-versions"
+      ],
+      "integrated": true
+    },
+    {
+      "id": "gemini-transcribe-live-1",
+      "api": "Gemini platform · Live API · ADC",
+      "stage": "GA",
+      "status": "active",
+      "retirement_date": null,
+      "retirement_kind": "unannounced",
+      "replacement": null,
+      "notes": "听写的新默认，区域 us / eu。自动语言检测、词汇提示、句级时间戳。Smart 模式/语音改稿尚未接入此 Demo。",
+      "sources": [
+        "https://docs.cloud.google.com/gemini/platform/models/gemini/transcribe-1"
+      ],
+      "integrated": true
+    },
+    {
+      "id": "gemini-live-2.5-flash-native-audio",
+      "api": "Gemini platform · Live API · ADC",
+      "stage": "GA",
+      "status": "deprecated",
+      "retirement_date": "2027-03-31",
+      "retirement_kind": "fixed",
+      "replacement": "gemini-3.8-live",
+      "notes": "旧默认已迁移；按当前 Cloud 生命周期表，不能套 Developer API 或旧 Firebase 快照。",
+      "sources": [
+        "https://docs.cloud.google.com/gemini/platform/models/model-versions"
+      ],
+      "integrated": false
+    },
+    {
+      "id": "gemini-3.5-transcribe-live",
+      "api": "Gemini platform · Live API · ADC",
+      "stage": "GA",
+      "status": "reference",
+      "retirement_date": null,
+      "retirement_kind": "unannounced",
+      "replacement": null,
+      "notes": "官方当前 GA ID；旧 Demo 使用带 preview 的旧名。本 Demo 已升级至 Transcribe Live 1。",
+      "sources": [
+        "https://docs.cloud.google.com/gemini/platform/models/gemini/3-5-transcribe"
+      ],
+      "integrated": false
+    }
+  ],
+  "updates": [
+    "对话/打字升级为 3.8 GA；听写升级为 Transcribe Live 1 GA，并按模型切换正确区域。",
+    "保留音频、摄像头输入、打断、工具、会话恢复和压缩；新版转写语言码与句级时间范围透传到事件。",
+    "Live Avatar、Smart 语音改稿与 4 Live Translate 属于新增独立集成，列为官方新能力，当前按钮不声称已实现。"
+  ]
+}

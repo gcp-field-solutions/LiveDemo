@@ -46,7 +46,7 @@ def test_home_and_static(client):
 
 def test_catalog_and_docs(client):
     catalog = client.get('/api/catalog').json()
-    assert catalog['checked'] == '2026-09-10'
+    assert catalog['checked'] == '2026-12-18'
     assert catalog['project_configured'] is False
     assert [item['id'] for item in catalog['workspaces']] == ['talk', 'transcribe', 'textturn']
     assert all(item.get('docs') and item.get('fit') and item.get('surface') and item.get('positioning') for item in catalog['workspaces'])
@@ -66,7 +66,7 @@ def test_catalog_and_docs(client):
     assert transcribe['model'] == MODEL_TRANSCRIBE
     assert 'cmn-Hans-CN' in transcribe['lead'] or any(lang['code'] == 'cmn-Hans-CN' for lang in transcribe['languages'])
     assert catalog['engine_locations']['talk'] == 'us-central1'
-    assert catalog['engine_locations']['transcribe'] == 'global'
+    assert catalog['engine_locations']['transcribe'] == 'us'
     samples = catalog['samples']
     assert len(samples) >= 10
     assert {item['engine'] for item in samples} == {'talk', 'transcribe', 'textturn'}
@@ -117,7 +117,7 @@ def test_preview_ok_and_validation(client):
     })
     assert cap.status_code == 200
     cap_body = cap.json()
-    assert cap_body['location'] == 'global'
+    assert cap_body['location'] == 'us'
     assert cap_body['request']['setup']['response_modalities'] == ['TEXT']
     assert cap_body['language_codes'] == ['cmn-Hans-CN']
 

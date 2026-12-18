@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / '.env')
 
 OUT = ROOT / 'outputs' / 'quickstart.wav'
-MODEL = 'gemini-live-2.5-flash-native-audio'
+MODEL = 'gemini-3.8-live'
 LOCATION = 'us-central1'
 TEXT = '请用一句很短的普通话介绍你自己。'
 

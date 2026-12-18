@@ -1,8 +1,10 @@
 # 对话实验室 · Gemini Live API
 
+模型 GA/Preview 状态、官方下架日期与迁移建议：[生命周期核查表](docs/model-lifecycle.md)。运行中的 Demo 顶栏可打开“模型状态与下架”(`/models`)。核查日期：2026-12-18。
+
 本地教学 Demo：用浏览器试 **Vertex / Agent Platform 上的 Gemini Live API**。Python FastAPI，没有 Node 前端。
 
-这不是 Google 官方产品。资料核查日期：**2026-09-10**。
+这不是 Google 官方产品。资料核查日期：**2026-12-18**。
 
 它也不是 Cloud Speech-to-Text。Chirp 3 的 `StreamingRecognize` 是另一条产品、另一套价目、另一个区域模型。
 
@@ -10,8 +12,8 @@
 
 | 顶栏 | 模型 | 区域 | 做什么 |
 | --- | --- | --- | --- |
-| 对话 | `gemini-live-2.5-flash-native-audio`（GA） | `us-central1` | 麦克风进去，模型用 24 kHz PCM 说话；可打断；可选摄像头 JPEG 1fps |
-| 听写 | `gemini-3.5-transcribe-live-preview`（Preview） | `global` | 只要字幕，不会接话 |
+| 对话 | `gemini-3.8-live`（GA） | `us-central1` | 麦克风进去，模型用 24 kHz PCM 说话；可打断；可选摄像头 JPEG 1fps |
+| 听写 | `gemini-transcribe-live-1`（GA） | `us` / `eu` | 只要字幕，不会接话 |
 | 打字 | 同上原生音频模型 | `us-central1` | 打字进去，模型说话；同一条长连接，可再发一句；可选 JPEG 1fps |
 
 预览请求**不会**调用 Google。点「开始对话 / 开始听写 / 请模型说」才会打开 Live WebSocket，并可能产生费用。打字页连上之后改字再点「再发一句」；点停止才挂断。
@@ -34,7 +36,7 @@ cp .env.example .env
 # GOOGLE_CLOUD_LOCATION=us-central1
 ```
 
-不要把 `global` 当成对话页的区域。那是 TTS 和 Transcribe Live 常用的值；原生音频 Live 是区域接口。听写页会**自动改成 global**。
+不要把 `global` 当成对话页的区域。那是 TTS 和 部分旧 Transcribe 模型常用的值；原生音频 Live 是区域接口。听写页会**自动改成 us（也支持 eu）**。
 
 ## 2. 安装并启动
 
@@ -97,7 +99,7 @@ python3 -m venv .venv
 | --- | --- |
 | 预览可以、开始失败 | ADC、项目 ID、`aiplatform.googleapis.com`、账单 |
 | 提示 SOCKS / python-socks，或对话/听写「结束了」但没字 | 本机 Clash 把系统代理设成了 SOCKS。重启 Demo：启动时会改走同一端口的 HTTP 代理。Clash 需允许终端 |
-| 404 模型不存在 | 对话页是否误用了 `global`；听写页是否误用了 `us-central1` |
+| 404 模型不存在 | 对话页是否误用了 `global`；听写页应使用 `us` / `eu` |
 | 400 模态错误 | 听写页必须 `TEXT`，不要要模型说话 |
 | 对话页填 `cmn-Hans-CN` 被拒 | 请改系统指令钉普通话 |
 | 空字幕 | 是否在 `setup_complete` / SDK `connect` 返回之前就推音频 |
@@ -106,7 +108,7 @@ python3 -m venv .venv
 
 ## 本 Demo 明确不做
 
-模型回传画面、RAG Engine 接地、文件转写模型 `gemini-3.5-transcribe-preview`、ADK / LiveKit、Chirp / 电话 / 医学。屏幕共享、会话恢复、上下文压缩、演示函数、Google 搜索接地、Affective Dialog / Proactive Audio 已在页面开关里。详见「入门指南」。
+模型回传画面、RAG Engine 接地、文件转写模型 `gemini-transcribe-1`、ADK / LiveKit、Chirp / 电话 / 医学。屏幕共享、会话恢复、上下文压缩、演示函数、Google 搜索接地、Affective Dialog / Proactive Audio 已在页面开关里。详见「入门指南」。
 
 ## 架构
 

@@ -172,9 +172,11 @@ def location_for(r: Request) -> tuple[str, list[str]]:
     raw = (r.location or os.getenv('GOOGLE_CLOUD_LOCATION') or '').strip()
     warnings: list[str] = []
     if r.engine == 'transcribe':
-        if raw and raw != 'global':
-            warnings.append(f'Transcribe Live 官方区域是 global，已把 {raw} 改成 global。')
-        return 'global', warnings
+        if raw in {'us', 'eu'}:
+            return raw, warnings
+        if raw:
+            warnings.append(f'Transcribe Live 1 支持 us / eu，已把 {raw} 改成 us。')
+        return 'us', warnings
     if raw == 'global' or not raw:
         if raw == 'global':
             warnings.append('原生音频 Live 是区域接口。已把 global 改成 us-central1。那是 TTS 常用区域，不是这一页的。')
@@ -250,9 +252,9 @@ def validate(r: Request) -> None:
     if r.engine == 'textturn' and not (r.text or '').strip():
         raise UserError('请输入要发给模型的文字。')
     if r.engine == 'transcribe' and r.model != MODEL_TRANSCRIBE:
-        raise UserError('听写页只能用 gemini-3.5-transcribe-live-preview。')
+        raise UserError('听写页只能用 gemini-transcribe-live-1。')
     if r.engine != 'transcribe' and r.model != MODEL_TALK:
-        raise UserError('对话/打字页只能用 gemini-live-2.5-flash-native-audio。')
+        raise UserError('对话/打字页只能用 gemini-3.8-live。')
     if (r.video or r.screen) and r.engine not in {'talk', 'textturn'}:
         raise UserError('摄像头和屏幕共享只在对话页和打字页。Live 收 JPEG 帧，不会回传画面。')
     if r.tools and r.tools not in {'demo', 'search'}:
@@ -366,7 +368,7 @@ def plan(r: Request, audio: bytes | None = None) -> dict[str, Any]:
     if r.engine != 'transcribe' and not r.language:
         warnings.append('未指定 SpeechConfig.language_code。普通话靠系统指令钉语言，这是官方表里没有 cmn-Hans-CN 时的做法。')
     if r.engine == 'transcribe':
-        warnings.append('这是 Gemini 3.5 Transcribe Live（Preview），不是 Chirp 3 StreamingRecognize。')
+        warnings.append('这是 Gemini Transcribe 1 Live（GA），不是 Chirp 3 StreamingRecognize。')
     if r.engine == 'talk' and r.barge_in:
         warnings.append('已打开打断：服务端 VAD 检测到你开口会发 interrupted，本地应立刻停播。戴耳机更稳。开关在开始会话前生效。')
     if r.engine == 'talk' and not r.barge_in:
@@ -563,6 +565,11 @@ def parse_live_message(message) -> dict[str, Any]:
     if final_in:
         event['input_transcript'] = final_in
         event['input_final'] = True
+        transcription = getattr(sc, 'input_transcription', None)
+        for key in ('language_code', 'start_offset', 'end_offset'):
+            value = getattr(transcription, key, None)
+            if value is not None:
+                event[key] = str(value)
     out = _text_of(getattr(sc, 'output_transcription', None))
     if out:
         event['output_transcript'] = out
@@ -592,7 +599,7 @@ def error_message(error: Exception) -> str:
     if any(item in msg for item in ('401', '403', 'permission', 'credential', 'adc', 'reauth', 'unauthenticated')):
         return '身份验证或权限失败。请检查 ADC、GOOGLE_CLOUD_PROJECT、已启用 aiplatform.googleapis.com、账单和 IAM。'
     if '404' in msg or 'not_found' in msg:
-        return '模型或区域不可用（404）。对话页用 us-central1；听写页必须 global。不要抄 TTS 的 global 去打原生音频。'
+        return '模型或区域不可用（404）。对话页 3.8 Live 可用 us-central1 / us / eu / asia-south1；听写页 Transcribe Live 1 用 us / eu。不要套旧模型的 global。'
     if 'turn_coverage' in msg or ('realtime_input_config' in msg and 'invalid' in msg):
         return 'Vertex 不接受这个 realtime_input_config。摄像头仍可发 JPEG，不必设 turn_coverage。请刷新页面后重试。'
     if 'response modality' in msg or 'one response modality' in msg:
@@ -755,7 +762,8 @@ async def iter_session_events(r: Request, incoming: AsyncIterator[bytes | dict |
                         payload['function_results'] = await send_tool_results(session, event['function_calls'])
                     for key in ('input_transcript', 'input_final', 'output_transcript', 'model_text',
                                 'interrupted', 'turn_complete', 'go_away', 'setup_complete',
-                                'function_calls', 'resume_handle', 'resumable'):
+                                'function_calls', 'resume_handle', 'resumable',
+                                'language_code', 'start_offset', 'end_offset'):
                         if key in event:
                             payload[key] = event[key]
                     yield payload

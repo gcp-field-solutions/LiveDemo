@@ -19,9 +19,47 @@ def test_talk_rewrites_global_location():
 def test_transcribe_rewrites_regional_location():
     os.environ['GOOGLE_CLOUD_LOCATION'] = 'us-central1'
     planned = plan(Request(engine='transcribe', model=MODEL_TRANSCRIBE, language='en-US'))
-    assert planned['location'] == 'global'
+    assert planned['location'] == 'us'
     assert planned['request']['setup']['response_modalities'] == ['TEXT']
     assert 'Chirp' in ' '.join(planned['warnings']) or 'StreamingRecognize' in ' '.join(planned['warnings'])
+
+
+def test_new_ga_models_preserve_supported_multi_regions():
+    assert MODEL_TALK == 'gemini-3.8-live'
+    assert MODEL_TRANSCRIBE == 'gemini-transcribe-live-1'
+    for region in ('us', 'eu'):
+        planned = plan(Request(engine='transcribe', model=MODEL_TRANSCRIBE, location=region))
+        assert planned['location'] == region
+        assert f'{region}-aiplatform.googleapis.com' in planned['endpoint']
+        assert planned['request']['setup']['response_modalities'] == ['TEXT']
+    for region in ('us', 'eu', 'asia-south1'):
+        planned = plan(Request(model=MODEL_TALK, location=region))
+        assert planned['location'] == region
+    rewritten = plan(Request(engine='transcribe', model=MODEL_TRANSCRIBE, location='global'))
+    assert rewritten['location'] == 'us'
+    assert rewritten['warnings']
+
+
+def test_new_transcribe_final_metadata_is_preserved():
+    from types import SimpleNamespace
+    msg = SimpleNamespace(server_content=SimpleNamespace(input_transcription=SimpleNamespace(
+        text='Hello 123', language_code='en-US', start_offset='1.2s', end_offset='2.5s',
+    )))
+    parsed = parse_live_message(msg)
+    assert parsed['input_transcript'] == 'Hello 123'
+    assert parsed['input_final'] is True
+    assert parsed['language_code'] == 'en-US'
+    assert parsed['start_offset'] == '1.2s'
+    assert parsed['end_offset'] == '2.5s'
+
+
+def test_new_transcribe_sdk_config_preserves_language_and_vocabulary():
+    from live import live_connect_config
+    config = live_connect_config(Request(
+        engine='transcribe', model=MODEL_TRANSCRIBE, language='en-US', vocabulary='Acme,ZX42',
+    ))
+    assert config.input_audio_transcription.language_codes == ['en-US']
+    assert config.input_audio_transcription.custom_vocabulary == ['Acme', 'ZX42']
 
 
 def test_native_rejects_mandarin_speech_config():
@@ -37,7 +75,7 @@ def test_transcribe_rejects_talk_model():
         plan(Request(engine='transcribe', model=MODEL_TALK, language='en-US'))
         raise AssertionError('should reject')
     except UserError as error:
-        assert 'gemini-3.5-transcribe-live-preview' in str(error)
+        assert 'gemini-transcribe-live-1' in str(error)
 
 
 def test_socks_error_is_not_timeout():

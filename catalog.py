@@ -1,7 +1,7 @@
-"""Official Gemini Live API snapshot, checked 2026-09-10. No credentials here.
+"""Official Gemini Live API snapshot, checked 2026-12-18. No credentials here.
 
-Talk / text-turn use gemini-live-2.5-flash-native-audio (GA, regional).
-Captions use gemini-3.5-transcribe-live-preview (Preview, global).
+Talk / text-turn use gemini-3.8-live (GA, regional).
+Captions use gemini-transcribe-live-1 (GA, us/eu).
 This is Agent Platform Live API, not Cloud Speech-to-Text StreamingRecognize.
 """
 from __future__ import annotations
@@ -15,17 +15,17 @@ def _lang(code, label, stage='GA'):
     return {'code': code, 'label': label, 'stage': stage}
 
 
-CHECKED = '2026-09-10'
+CHECKED = '2026-12-18'
 
-MODEL_TALK = 'gemini-live-2.5-flash-native-audio'
-MODEL_TRANSCRIBE = 'gemini-3.5-transcribe-live-preview'
+MODEL_TALK = 'gemini-3.8-live'
+MODEL_TRANSCRIBE = 'gemini-transcribe-live-1'
 
 ENGINE_LOCATIONS = {
     'talk': 'us-central1',
-    'transcribe': 'global',
+    'transcribe': 'us',
     'textturn': 'us-central1',
 }
-NATIVE_REGIONS = {'us-central1', 'us-east4', 'us-west1', 'europe-west4', 'asia-northeast1'}
+NATIVE_REGIONS = {'us', 'eu', 'us-central1', 'asia-south1'}
 INPUT_RATE = 16000
 OUTPUT_RATE = 24000
 
@@ -50,9 +50,9 @@ DOC_CAP = _doc(
     '对话页可接演示函数、Google 搜索、Affective Dialog、Proactive Audio。RAG Engine 要 corpus，见入门页「网页故意没接」。',
 )
 DOC_TRANSCRIBE = _doc(
-    'Gemini 3.5 Transcribe',
-    'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe',
-    'Live 字幕模型 ID、global、最多约 10 分钟、不是 Chirp StreamingRecognize。',
+    'Gemini Transcribe 1',
+    'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/transcribe-1',
+    'Live 字幕模型 ID、us / eu、最多约 10 分钟、不是 Chirp StreamingRecognize。',
 )
 DOC_ADC = _doc(
     'ADC 配置',
@@ -128,9 +128,9 @@ NATIVE_LANGUAGES = [
     _lang('vi-VN', '越南语'),
 ]
 
-# Gemini 3.5 Transcribe: Supported rows from the official table, plus auto.
+# Gemini Transcribe 1: Supported rows from the official table, plus auto.
 TRANSCRIBE_LANGUAGES = [
-    _lang('auto', '自动检测（85+ 语言，不填 language_codes）', 'Preview'),
+    _lang('auto', '自动检测（85+ 语言，不填 language_codes）'),
     _lang('cmn-Hans-CN', '普通话（简体）'),
     _lang('en-US', '英语（美国）'),
     _lang('en-GB', '英语（英国）'),
@@ -179,34 +179,34 @@ MODEL_CARDS = {
         '模型不回传画面。区域是 us-central1，不是 TTS 常用的 global。普通话写进系统指令。'
     ),
     MODEL_TRANSCRIBE: (
-        'Gemini 3.5 Transcribe Live（Preview）：只出字幕，response_modalities=["TEXT"]。'
-        '官方区域是 global，最长约 10 分钟。这不是 Cloud Speech-to-Text 的 StreamingRecognize，'
-        '也不是 Chirp 3。文件转写请用同系列的 gemini-3.5-transcribe-preview（本 Demo 不接）。'
+        'Gemini Transcribe 1 Live（GA）：只出字幕，response_modalities=["TEXT"]。'
+        '官方区域是 us / eu，最长约 10 分钟。这不是 Cloud Speech-to-Text 的 StreamingRecognize，'
+        '也不是 Chirp 3。文件转写请用同系列的 gemini-transcribe-1（本 Demo 不接）。'
     ),
 }
 
 MODEL_RULES = [
     ['能力', 'Live 对话（本 Demo 对话页）', 'Transcribe Live（本 Demo 听写页）', 'Chirp 3 StreamingRecognize（不是本 Demo）'],
-    ['产品', 'Gemini Live API / Agent Platform', 'Gemini 3.5 Transcribe · Live', 'Cloud Speech-to-Text V2'],
-    ['模型阶段', 'gemini-live-2.5-flash-native-audio · GA', 'gemini-3.5-transcribe-live-preview · Preview', 'chirp_3 · GA'],
+    ['产品', 'Gemini Live API / Agent Platform', 'Gemini Transcribe 1 · Live', 'Cloud Speech-to-Text V2'],
+    ['模型阶段', 'gemini-3.8-live · GA', 'gemini-transcribe-live-1 · GA', 'chirp_3 · GA'],
     ['你给它什么', '双向音频；可选 JPEG 1 帧/秒', '单向音频流', '单向音频流'],
     ['它给你什么', '口语回答 + 可选字幕', '字幕（interim / final）', '字幕（interim / final）'],
     ['会不会回答问题', '会，这是对话模型', '不会，只打字', '不会，只打字'],
     ['普通话', 'SpeechConfig 表没有 cmn-Hans-CN；用系统指令钉语言', '官方语言表 Supported', 'Chirp 3 语言表 GA'],
     ['电话 8 kHz / 医学 / 分轨', '不是为这些训练的', '不是 Chirp 电话/医学模型', 'telephony / medical / 1–8 轨'],
     ['会话多久', '换线约 10 分钟（心跳无效）；无压缩：音频约 15 分钟 / 音视频约 2 分钟', '最多约 10 分钟', '流式连接可更长'],
-    ['区域', '区域接口，默认 us-central1', 'global', 'Chirp 3：us / eu'],
-    ['计费', 'Live / Gemini 价目', 'Transcribe Preview 价目', 'Speech-to-Text 价目'],
+    ['区域', '区域接口，默认 us-central1', 'us / eu', 'Chirp 3：us / eu'],
+    ['计费', 'Live / Gemini 价目', 'Transcribe GA 价目', 'Speech-to-Text 价目'],
 ]
 
 COMPARE_MODELS = [
     ['', '对话页', '听写页', '打字页'],
     ['模型', MODEL_TALK, MODEL_TRANSCRIBE, MODEL_TALK],
-    ['阶段', 'GA', 'Preview', 'GA'],
+    ['阶段', 'GA', 'GA', 'GA'],
     ['输入', '麦克风 16 kHz PCM，可选摄像头 JPEG 1fps', '麦克风 16 kHz PCM', '文本 + 可选 JPEG 1fps（同一条长连接）'],
     ['输出', '模型说话（24 kHz）+ 可选字幕', '只出文字', '模型说话（24 kHz）'],
     ['适合第一次点通', '对着麦说「你好」', '对着麦听写', '不插麦，打字后听它说；可再发一句'],
-    ['区域', 'us-central1', 'global', 'us-central1'],
+    ['区域', 'us-central1 / us / eu / asia-south1', 'us / eu', 'us-central1 / us / eu / asia-south1'],
 ]
 
 COMPARE_METHODS = [
@@ -221,13 +221,13 @@ COMPARE_API = [
     ['你可能听到的说法', 'GCP Live API（本 Demo）', 'Gemini API Live', 'Cloud Speech-to-Text 流式'],
     ['人话', 'Vertex / Agent Platform 上的双向 WebSocket', 'AI Studio / API Key 那条 Live', 'Chirp 的 StreamingRecognize'],
     ['鉴权', 'ADC + 项目，启用 aiplatform.googleapis.com', 'GEMINI_API_KEY', 'ADC + speech.googleapis.com'],
-    ['模型 ID', 'gemini-live-2.5-flash-native-audio 等', '名称接近，入口不同', 'chirp_3'],
+    ['模型 ID', 'gemini-3.8-live 等', '名称接近，入口不同', 'chirp_3'],
     ['本 Demo', '只走 Vertex + ADC', '不接，避免和 GCP 混在一个按钮里', '不接；对照见听写实验室'],
 ]
 
 WHY_NOT_LIVE = [
     ['你会离开 Live，如果…', 'Live API', '去哪'],
-    ['只要 GA 听写、合同级 ASR、电话/医学', '对话模型或 Preview 听写，不是 Chirp', 'Speech-to-Text / Chirp 3'],
+    ['只要 GA 听写、合同级 ASR、电话/医学', '对话模型不会只听写；电话/医学专用 ASR 仍应按产品选型', 'Speech-to-Text / Chirp 3'],
     ['一小时会议、GCS 过夜出稿', '单段大约 10 分钟 WebSocket', 'Speech-to-Text BatchRecognize'],
     ['8 kHz 听筒、IVR、分轨客服', '输入约定是 16 kHz PCM', 'V2 telephony'],
     ['英语病历口授（仅 en-US）', '没有 medical_* 模型', 'Speech-to-Text Medical'],
@@ -282,7 +282,7 @@ SESSION_LIMITS = [
         '大约 10 分钟',
         '发布会字幕、现场记录：大约 10 分钟一切两断，不能当整场会的速记员。',
         '短场次够用。一小时会、会后出稿走 Speech-to-Text 批量。',
-        'Gemini 3.5 Transcribe\nhttps://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe',
+        'Gemini Transcribe 1\nhttps://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/transcribe-1',
     ],
 ]
 
@@ -467,11 +467,11 @@ WORKSPACES = [
     },
     {
         'id': 'transcribe', 'nav': '听写',
-        'eyebrow': 'GEMINI 3.5 TRANSCRIBE · LIVE PREVIEW', 'title': '只要字幕，不要它插话。',
-        'lead': '这一页是生成式听写：response_modalities=["TEXT"]，模型 ID 是 gemini-3.5-transcribe-live-preview。官方区域 global，最长约 10 分钟。它不会回答「今天天气怎么样」——那是对话页的事。这也不是 Chirp 3 的 StreamingRecognize。',
+        'eyebrow': 'GEMINI TRANSCRIBE LIVE 1 · GA', 'title': '只要字幕，不要它插话。',
+        'lead': '这一页是生成式听写：response_modalities=["TEXT"]，模型 ID 是 gemini-transcribe-live-1。官方区域 us / eu，最长约 10 分钟。它不会回答「今天天气怎么样」——那是对话页的事。这也不是 Chirp 3 的 StreamingRecognize。',
         'positioning': {
-            'official': '官方定位：Gemini 3.5 Transcribe Live（Preview）。生成式实时听写，只出字幕，不会接话。',
-            'this_page': '本页：对着麦克风听写。response_modalities 只有 TEXT。区域 global。单声道 16 kHz。',
+            'official': '官方定位：Gemini Transcribe 1 Live（GA）。生成式实时听写，只出字幕，不会接话。',
+            'this_page': '本页：对着麦克风听写。response_modalities 只有 TEXT。区域 us / eu。单声道 16 kHz。',
             'not_this': '不要用本页做：语音助手、说话人分离、多声道、Chirp 合同听写、让它回答问题。',
         },
         'model': MODEL_TRANSCRIBE,
@@ -479,22 +479,22 @@ WORKSPACES = [
         'advantages': [
             '官方写明：Agent Platform 上的听写主力之一；Live 路径支持自动语言检测（85+）和自定义词表。',
             '普通话 cmn-Hans-CN 在这一页的语言表是 Supported。对话页的 SpeechConfig 表没有它，不要混。',
-            '说话人分离、词级时间戳在文件接口（gemini-3.5-transcribe-preview）上，Live 这条没有 diarization。',
+            '说话人分离、词级时间戳在文件接口（gemini-transcribe-1）上，Live 这条没有 diarization。',
         ],
         'limit_impact': LIMIT_TRANSCRIBE,
-        'limit_note': 'Preview。本页只用麦克风实时听写，单声道 16 kHz。没有说话人分离、没有多声道/分轨。那些在文件模型 gemini-3.5-transcribe-preview 或 Chirp 3 上。发送音频前必须等 setup_complete（SDK connect 返回后即可）。',
+        'limit_note': 'GA。本页只用麦克风实时听写，单声道 16 kHz。没有说话人分离、没有多声道/分轨。那些在文件模型 gemini-transcribe-1 或 Chirp 3 上。发送音频前必须等 setup_complete（SDK connect 返回后即可）。',
         'fit': [
-            {'title': '适合', 'body': '近实时字幕、现场记录、想试 3.5 Transcribe 而不是 Chirp。只用麦克风。'},
+            {'title': '适合', 'body': '近实时字幕、现场记录、想试 Transcribe 1 而不是 Chirp。只用麦克风。'},
             {'title': '不适合', 'body': '语音助手、电话医学、GA 合同级 ASR、一小时文件。'},
         ],
-        'coverage': '语言下拉是 3.5 Transcribe 官方表里的 Supported 项，加上 auto 和少量 Experimental。完整 85+ 见官方语言表。',
+        'coverage': '语言下拉是 Transcribe 1 官方表里的 Supported 项，加上 auto 和少量 Experimental。完整 85+ 见官方语言表。',
         'surface': [
-            'model=gemini-3.5-transcribe-live-preview',
+            'model=gemini-transcribe-live-1',
             'response_modalities TEXT',
             'input_audio_transcription.language_codes',
             'custom_vocabulary',
             'interim_input_transcription / input_transcription',
-            'location=global',
+            'location=us',
             'session_resumption / context_window_compression',
         ],
         'docs': [DOC_TRANSCRIBE, DOC_LIVE, DOC_SESSION],

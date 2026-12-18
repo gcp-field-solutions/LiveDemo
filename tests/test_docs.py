@@ -7,7 +7,7 @@ REQUIRED_URLS = [
     'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session',
     'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice',
     'https://docs.cloud.google.com/gemini-enterprise-agent-platform/reference/models/multimodal-live',
-    'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe',
+    'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/transcribe-1',
     'https://docs.cloud.google.com/docs/authentication/provide-credentials-adc',
     'https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-gemini-capabilities',
     'https://ai.google.dev/gemini-api/docs/live-api',

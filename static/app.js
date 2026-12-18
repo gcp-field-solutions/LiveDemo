@@ -591,7 +591,11 @@ function handleLiveEvent(data){
     liveOutText='';
     appendTurn('model','模型 · 被打断','播放已停止，可以接着说');
   }
-  if(data.input_transcript) appendTurn('user','你说', data.input_transcript, data.input_final===false);
+  if(data.input_transcript){
+    const timing = data.start_offset != null && data.end_offset != null ? ` · ${data.start_offset}–${data.end_offset}` : '';
+    const label = '你说' + (data.language_code ? ' · '+data.language_code : '') + timing;
+    appendTurn('user',label, data.input_transcript, data.input_final===false);
+  }
   const spoken=data.output_transcript||data.model_text;
   if(spoken){
     liveOutText=mergeTranscript(liveOutText, spoken);

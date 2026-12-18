@@ -2,7 +2,7 @@
   "id": "cap-cmn",
   "title": "入门 · 普通话",
   "group": "对着麦说",
-  "note": "点开始听写，对着麦克风说话。模型是 gemini-3.5-transcribe-live-preview，区域 global。",
+  "note": "点开始听写，对着麦克风说话。模型是 gemini-transcribe-live-1，区域 us / eu。",
   "engine": "transcribe",
   "expected": "对着麦克风说普通话。",
   "config": {

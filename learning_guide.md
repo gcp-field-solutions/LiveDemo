@@ -8,12 +8,12 @@
 2. 顶栏三页分别给谁用：对话 / 听写 / 打字的官方差别是什么
 3. 为什么打字页和对话页走同一条长连接，差别主要是你打字还是开口
 4. 为什么对话页不能在语言框里填普通话
-5. 为什么听写页的区域是 global，对话页却是 us-central1
+5. 为什么听写页的区域是 us / eu，对话页却是 us-central1
 6. 出问题该打开哪份官方文档
 
 请先按 [README.md](README.md) 把页面打开。没有登录也可以读文档、点样例、用「预览请求」；**只有真正开始会话才会把音频或文本发到 Google，并可能产生费用。**
 
-资料核查日期：2026-09-10。本项目不是 Google 官方产品。
+资料核查日期：2026-12-18。本项目不是 Google 官方产品。
 
 ---
 
@@ -54,7 +54,7 @@
 | --- | --- | --- |
 | 对话 · 打开麦克风 | 打电话给助手 | 语音接待、边走边问、允许打断 |
 | 对话 · 打开摄像头 | 让它看见你再开口 | 不是双向视频通话；JPEG 1 帧/秒 |
-| 听写 · 对着麦克风听写 | 开会字幕机，只打字不插话 | 近实时字幕（生成式听写，Preview） |
+| 听写 · 对着麦克风听写 | 开会字幕机，只打字不插话 | 近实时字幕（Transcribe Live 1，GA） |
 | 打字 · 请模型说 / 再发一句 | 同一条电话线，你打字它说话 | 无麦联调；多轮打字不挂断 |
 | 系统指令 | 会前交代「用普通话、短句」 | 钉语言、人设、长短 |
 | 预置声音 | 换一个说话的人 | 30 个 HD 音色，不是克隆真人 |
@@ -66,7 +66,7 @@
 
 ### 1.1 对话页：它会接话
 
-模型：`gemini-live-2.5-flash-native-audio`（GA）。
+模型：`gemini-3.8-live`（GA）。
 
 麦克风 16 kHz PCM 进去，模型 24 kHz PCM 出来。连接不会因为一轮结束而挂断。
 
@@ -91,11 +91,11 @@
 
 ### 1.2 听写页：它只打字
 
-模型：`gemini-3.5-transcribe-live-preview`（Preview）。
+模型：`gemini-transcribe-live-1`（GA）。
 
-官方区域 **global**。`response_modalities=["TEXT"]`。本页只用麦克风，不推预录音频。你问「今天天气怎么样」，它最多把这句听写成字，不会预报天气。
+官方区域 **us / eu**。`response_modalities=["TEXT"]`。本页只用麦克风，不推预录音频。你问「今天天气怎么样」，它最多把这句听写成字，不会预报天气。
 
-这不是 `StreamingRecognize`，也不是 Chirp 3。说话人分离、多声道/分轨、词级时间戳：Live 听写都没有。文件接口 `gemini-3.5-transcribe-preview` 支持说话人分离（最多约 8 人）；电话/多轨请用 Chirp 3（听写实验室）。
+这不是 `StreamingRecognize`，也不是 Chirp 3。说话人分离、多声道/分轨、词级时间戳：Live 听写都没有。文件接口 `gemini-transcribe-1` 支持说话人分离（最多约 8 人）；电话/多轨请用 Chirp 3（听写实验室）。
 
 ### 1.3 打字页：同一条线，只是你打字
 
@@ -117,7 +117,7 @@
 
 - **对话 / 打字**：语言选「不指定」，系统指令写  
   `RESPOND IN MANDARIN. YOU MUST RESPOND UNMISTAKABLY IN 普通话。`
-- **听写**：可以直接选 `cmn-Hans-CN`。Gemini 3.5 Transcribe 的语言表把普通话标成 Supported。
+- **听写**：可以直接选 `cmn-Hans-CN`。Gemini Transcribe 1 的语言表把普通话标成 Supported。
 
 不要把 Chirp 的 locale 习惯抄到对话页的语言框里。本 Demo 会拒绝 `cmn-Hans-CN` 出现在对话/打字的 SpeechConfig 里，避免你以为「填了就会变中文」。
 
@@ -128,9 +128,9 @@
 | 工作台 | 本 Demo 实际使用的区域 | 常见抄错 |
 | --- | --- | --- |
 | 对话 / 打字 | `us-central1` | 抄 TTS 的 `global` → 模型 404 |
-| 听写 | `global` | 抄对话页的 `us-central1` → 模型 404 |
+| 听写 | `us` / `eu` | 抄对话页的 `us-central1` → 模型 404 |
 
-`.env` 里的 `GOOGLE_CLOUD_LOCATION=us-central1` 是给对话页的默认值。听写页会改写为 global，并在预览里警告你。
+`.env` 里的 `GOOGLE_CLOUD_LOCATION=us-central1` 是给对话页的默认值。听写页会改写为 us（也支持 eu），并在预览里警告你。
 
 ---
 
@@ -158,7 +158,7 @@ WebSocket 协议可以 24×7 开着，心跳也能防 NAT 踢空闲连接，但 
 
 选 **Chirp / Speech-to-Text**，如果你需要：GA 合同级 ASR、电话 8 kHz、医学 en-US、批量、1–8 轨、V2 识别器那一套。
 
-选 **Live 听写**，如果你已经在 Agent Platform / Gemini 栈上，想试 3.5 Transcribe 的实时路径，并能接受 Preview。
+选 **Live 听写**，如果你已经在 Agent Platform / Gemini 栈上，想试 Transcribe 1 的实时路径，采用 GA 模型。
 
 选 **Live 对话**，如果你要模型**开口回答**，而不是只打稿。
 
@@ -191,7 +191,7 @@ WebSocket 协议可以 24×7 开着，心跳也能防 NAT 踢空闲连接，但 
 | 不知道 Live 是什么 | [Live API 概览](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api) |
 | 10 分钟断、2 分钟断、打字也挂、goAway、心跳没用 | [开始并管理会话](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/start-manage-session) · 入门页「能撑多久」 |
 | 声音列表、语言表没有普通话 | [语言与声音](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/live-api/configure-language-voice) |
-| 听写模型 ID、global、85+ 语言 | [Gemini 3.5 Transcribe](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-5-transcribe) |
+| 听写模型 ID、us / eu、85+ 语言 | [Gemini Transcribe 1](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/transcribe-1) |
 | 登录失败 | [ADC](https://docs.cloud.google.com/docs/authentication/provide-credentials-adc) |
 | 其实你要的是 Chirp | [Chirp 3](https://docs.cloud.google.com/speech-to-text/docs/models/chirp-3) |
 
