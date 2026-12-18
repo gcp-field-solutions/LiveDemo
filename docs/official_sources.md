@@ -38,3 +38,21 @@
 | [Speech-to-Text 定价](https://cloud.google.com/speech-to-text/pricing) | Chirp 价目，不是 Live 价目 |
 
 本轮默认模型改为 3.8 Live（GA）与 Transcribe Live 1（GA）；生命周期表见 [model-lifecycle.md](model-lifecycle.md)。模型列表、预览与 SDK 构建已离线验证；账号、配额与真实音频仍需独立联调。
+
+## Live Avatar 人像对话（2026-12-18 新增）
+
+顶栏 **Live Avatar**（`/avatar`）新增官方预置形象 **Ben**，与 30 个预置声音搭配。先预览配置，再开始会话，发送默认介绍语；同一连接可连续多轮。开启麦克风可说话并利用服务端 VAD 打断。收到 interrupted 时清除待播视频与语音；停止会话关闭 WebSocket、MediaSource、麦克风与 AudioContext，页面离开时同样释放资源。
+
+实际接口仍是区域 Gemini Live API + 服务端 ADC。模型 `gemini-3.8-live`、区域 `us-central1`，`response_modalities=["VIDEO"]`，`avatar_config={"avatar_name":"Ben"}`；不把 AUDIO 和 VIDEO 写在一起。返回的视频是含 AAC 语音的 H.264 分片 MP4，浏览器 MediaSource 依序播放，不能按原生音频工作台的 24 kHz PCM 解码。麦克风输入为 16 kHz 单声道 PCM，文本走 send_client_content；本页不录制持久音视频。
+
+基础模型为 GA，官方模型生命周期为 **不早于 2027-09-25** 退役（不是确定停服日）。自定义照片 Avatar 目前仅向部分客户开放，本次提供已验证的预置形象，不提供没有访问权限的上传按钮。浏览器需支持 H.264/AAC 的 MediaSource（页面启动时检测）；自动播放被拦时可点击播放。开麦被拒可停止后改用文字。用耳机避免回声。
+
+| 主要能力 | 操作 | 可观察结果 |
+| --- | --- | --- |
+| 预置形象与声音 | 选 Ben / Puck → 预览 | VIDEO / AvatarConfig 与声音参数 |
+| 文字人像对话 | 开始 → 发送介绍语 → 再发一句 | 口型同步的真实人像视频、声音和字幕，多轮复用连接 |
+| 语音与打断 | 开麦 → 讲话 → 回答时再次讲话 | 音频上行，interrupted 后清除待播内容 |
+| 停止与恢复 | 停止 → 更换声音 → 开始 | 旧连接和媒体资源释放，新会话重新开始 |
+
+
+官方依据：在 `/avatar#guide`：[Avatar 配置](https://docs.cloud.google.com/gemini/platform/models/live-api/configure-live-avatars)、[实时输入](https://docs.cloud.google.com/gemini/platform/models/live-api/send-audio-video-streams)、[模型卡](https://docs.cloud.google.com/gemini/platform/models/gemini/3-8-live)。原对话/听写/打字页仍各自使用 AUDIO/TEXT 工作流。

@@ -103,6 +103,8 @@ class Request(BaseModel):
     vocabulary: str = Field(default='', max_length=2000)
     location: str = Field(default='', max_length=32)
     barge_in: bool = True
+    avatar: bool = False
+    avatar_name: str = Field(default="Ben", max_length=80)
     video: bool = False
     screen: bool = False
     session_resume: bool = False
@@ -238,6 +240,10 @@ def decode_audio(r: Request) -> bytes:
 
 
 def validate(r: Request) -> None:
+    if r.avatar and (r.engine == "transcribe" or r.model != MODEL_TALK):
+        raise UserError("Live Avatar 仅支持 gemini-3.8-live 对话，不支持听写模型。")
+    if r.avatar and r.avatar_name != "Ben":
+        raise UserError("本 Demo 当前接入官方预置形象 Ben。")
     spec = workspace(r.engine)
     allowed = MODELS[spec['id']]
     if r.model not in allowed:
@@ -308,12 +314,14 @@ def connect_payload(r: Request) -> dict[str, Any]:
         payload.update(session_options_payload(r))
         return payload
     payload: dict[str, Any] = {
-        'response_modalities': ['AUDIO'],
+        'response_modalities': ['VIDEO'] if r.avatar else ['AUDIO'],
         'speech_config': {
             'voice_config': {'prebuilt_voice_config': {'voice_name': r.voice}},
         },
         'system_instruction': {'parts': [{'text': system_text(r)}]},
     }
+    if r.avatar:
+        payload['avatar_config'] = {'avatar_name': r.avatar_name}
     if r.language:
         payload['speech_config']['language_code'] = r.language
     if r.input_transcript:
@@ -377,7 +385,7 @@ def plan(r: Request, audio: bytes | None = None) -> dict[str, Any]:
         warnings.append('摄像头和屏幕会合成一张画中画 JPEG（屏幕是大图，摄像头在小窗），仍按最多 1 帧/秒发送。官方没有双路视频。')
     elif r.engine in {'talk', 'textturn'} and (r.video or r.screen):
         kind = '屏幕共享' if r.screen else '摄像头'
-        warnings.append(f'{kind}按官方约定发 JPEG，最多 1 帧/秒。无压缩时音视频大约 2 分钟；勾选上下文压缩可拉长。模型只看不回传画面。')
+        warnings.append(f'{kind}按官方约定发 JPEG，最多 1 帧/秒。无压缩时音视频大约 2 分钟；勾选上下文压缩可拉长。音频工作台只看不回传画面；Avatar 页另提供人像视频输出。')
     if r.session_resume:
         warnings.append('已打开会话恢复。服务会下发 handle；约 10 分钟 goAway 后可用「接着上次」重连，句柄大约 24 小时内有效。')
         if r.resume_handle:
@@ -441,6 +449,8 @@ def live_connect_config(r: Request):
         kwargs['input_audio_transcription'] = types.AudioTranscriptionConfig(**audio_kwargs)
         apply_session_options(kwargs, r, types)
         return types.LiveConnectConfig(**kwargs)
+    if r.avatar:
+        kwargs['avatar_config'] = types.AvatarConfig(avatar_name=r.avatar_name)
     instruction = system_text(r)
     kwargs['system_instruction'] = types.Content(parts=[types.Part(text=instruction)])
     speech_kwargs: dict[str, Any] = {
@@ -490,6 +500,8 @@ def apply_session_options(kwargs: dict[str, Any], r: Request, types) -> None:
 def _part_audio(part) -> bytes:
     inline = getattr(part, 'inline_data', None)
     if inline is None:
+        return b''
+    if (getattr(inline, 'mime_type', '') or '').startswith('video/'):
         return b''
     data = getattr(inline, 'data', None)
     return data or b''
@@ -543,15 +555,23 @@ def parse_live_message(message) -> dict[str, Any]:
     turn = getattr(sc, 'model_turn', None)
     parts = getattr(turn, 'parts', None) if turn else None
     audio_chunks = []
+    video_chunks = []
     texts = []
     if parts:
         for part in parts:
+            inline = getattr(part, "inline_data", None)
+            if inline and (getattr(inline, "mime_type", "") or "").startswith("video/"):
+                video_chunks.append(inline.data)
             chunk = _part_audio(part)
             if chunk:
                 audio_chunks.append(chunk)
             text = getattr(part, 'text', None)
             if text:
                 texts.append(text)
+    if video_chunks:
+        event.pop("audio", None)  # SDK .data may expose the MP4 too; never play it as PCM.
+        event["video"] = b"".join(video_chunks)
+        event["video_mime"] = "video/mp4"
     # message.data 和 inline_data 经常是同一段 PCM。拼在一起会变成回音。
     if audio_chunks and 'audio' not in event:
         event['audio'] = b''.join(audio_chunks)
@@ -684,6 +704,8 @@ async def send_audio_end(session) -> None:
 
 
 async def speak_turn(r: Request) -> dict[str, Any]:
+    if r.avatar:
+        raise UserError("Live Avatar 请使用 /avatar 的流式会话，不支持 WAV 单回合接口。")
     planned = plan(r)
     client = live_client(planned['location'])
     config = live_connect_config(r)
@@ -756,6 +778,9 @@ async def iter_session_events(r: Request, incoming: AsyncIterator[bytes | dict |
                     if not event:
                         continue
                     payload = {'type': 'event'}
+                    if event.get('video'):
+                        payload['video_b64'] = base64.b64encode(event['video']).decode('ascii')
+                        payload['video_mime'] = event['video_mime']
                     if event.get('audio'):
                         payload['audio_b64'] = base64.b64encode(event['audio']).decode('ascii')
                     if event.get('function_calls') and r.tools == 'demo':

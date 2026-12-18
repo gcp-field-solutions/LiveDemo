@@ -5,6 +5,7 @@
 <header>
 <a class="brand" href="/"><span class="brand-icon">◐</span> 对话实验室 <span class="brand-sub">分页对照</span></a>
 <nav aria-label="工作台与文档">
+<a href="/avatar" target="_blank" rel="noopener">Live Avatar ↗</a>
 <button class="nav active" data-page="talk">对话</button>
 <button class="nav" data-page="transcribe">听写</button>
 <button class="nav" data-page="textturn">打字</button>
@@ -17,7 +18,7 @@
 <main>
 <div id="workspaces"></div>
 <section id="learn" hidden>
-<div class="page-title"><div class="eyebrow">LEARN BY TALKING</div><h1>先搞懂它是什么，再点按钮。</h1><p>这是一条<strong>有状态的双向 WebSocket</strong>：你可以边说边听，也可以只让它打字幕。顶栏三页不能混用。Live <strong>不是万能接口</strong>：不是 Chirp，不是 Cloud TTS，会话音频路径不自动生成会议纪要；Live Avatar 是单独能力，当前 Demo 未接入。</p></div>
+<div class="page-title"><div class="eyebrow">LEARN BY TALKING</div><h1>先搞懂它是什么，再点按钮。</h1><p>这是一条<strong>有状态的双向 WebSocket</strong>：你可以边说边听，也可以只让它打字幕。顶栏三页不能混用。Live <strong>不是万能接口</strong>：不是 Chirp，不是 Cloud TTS，会话音频路径不自动生成会议纪要；Live Avatar 已接入顶栏的独立人像工作台。</p></div>
 <article class="card mandate"><strong>官方定位：Live = 1 对 1 实时会话，不是语音需求的统一入口</strong><p>对话：你说，它说（可打断，可选 JPEG 1fps）。听写：你说，它只打字幕，不接话。打字：你打字，它说——和对话同一条长连接，差别主要是输入方式。点停止才挂断。</p><p class="not-for">不要用 Live 提：一小时会、说话人分离、电话/医学 ASR、SSML 配音、要模型回传画面、离线/克隆声纹。</p></article>
 <article class="card compare-card"><h2>能撑多久：对业务的影响</h2><p class="hint">总表只在这一页。对话 / 听写 / 打字各页只写本页会碰到的情况。WebSocket 协议可以一直开着；Live 仍然大约 10 分钟关一根线——心跳解决不了。</p><div id="session-limits"></div></article>
 <div class="learn-grid">
@@ -32,7 +33,7 @@
 <article class="card compare-card"><h2>什么时候不选 Live？</h2><p class="hint">电话、医学、批量、合同级 GA 听写，请回 Speech-to-Text。</p><div id="compare-why"></div></article>
 <article class="card compare-card"><h2>业务怎么选型？</h2><p class="hint">定价以官方价目为准。Preview 模型会变。</p><div id="compare-fit"></div></article>
 <article class="card compare-card"><h2>每个开关的业务价值</h2><p class="hint">对话页第 02 步每个开关下面也有同样的说明。多开一个开关不等于更像真人。转写质量不能当 Chirp 合同结果。</p><div id="feature-value"></div></article>
-<article class="card compare-card"><h2>本产品还有、网页 Demo 故意没接的能力</h2><p class="hint">只列 Live API 自己有、但网页当场做不了的能力。本 Demo 仅输出音频。Live Avatar 是单独视频能力，尚未接入；Chirp、文件转写与 ADK 仍应分别选型。</p><div id="api-out-of-demo"></div></article>
+<article class="card compare-card"><h2>本产品还有、网页 Demo 故意没接的能力</h2><p class="hint">只列 Live API 自己有、但网页当场做不了的能力。原有三页输出音频/字幕；Live Avatar 人像视频请进入顶栏专页。Chirp、文件转写与 ADK 仍应分别选型。</p><div id="api-out-of-demo"></div></article>
 <div class="button-row"><button class="secondary" id="show-guide">学习指南</button><button class="secondary" id="show-readme">安装与排错 README</button></div>
 <article class="card document" id="guide-content">正在读取学习指南…</article>
 </section>

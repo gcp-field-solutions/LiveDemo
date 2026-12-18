@@ -110,6 +110,11 @@ def home():
     return FileResponse(ROOT / 'static' / 'index.html')
 
 
+@app.get('/avatar', include_in_schema=False)
+def avatar_page():
+    return FileResponse(ROOT / 'static' / 'avatar.html')
+
+
 @app.get('/api/catalog')
 def catalog():
     return {

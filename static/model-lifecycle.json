@@ -11,10 +11,11 @@
       "retirement_date": "2027-09-25",
       "retirement_kind": "not_before",
       "replacement": null,
-      "notes": "对话与打字的新默认。支持 us / eu / us-central1 / asia-south1。Live Avatar 为另外的集成，本 Demo 仍输出音频。",
+      "notes": "对话与打字默认；/avatar 接入 Ben 预置人像、预置声音、文字/麦克风输入与同步 MP4 输出。自定义照片形象仍有客户访问限制。",
       "sources": [
         "https://docs.cloud.google.com/gemini/platform/models/gemini/3-8-live",
-        "https://docs.cloud.google.com/gemini/platform/models/model-versions"
+        "https://docs.cloud.google.com/gemini/platform/models/model-versions",
+        "https://docs.cloud.google.com/gemini/platform/models/live-api/configure-live-avatars"
       ],
       "integrated": true
     },
@@ -64,6 +65,6 @@
   "updates": [
     "对话/打字升级为 3.8 GA；听写升级为 Transcribe Live 1 GA，并按模型切换正确区域。",
     "保留音频、摄像头输入、打断、工具、会话恢复和压缩；新版转写语言码与句级时间范围透传到事件。",
-    "Live Avatar、Smart 语音改稿与 4 Live Translate 属于新增独立集成，列为官方新能力，当前按钮不声称已实现。"
+    "新增 /avatar 预置人像对话与同步视频播放；自定义形象受限。Smart 语音改稿与 4 Live Translate 未在本次接入。"
   ]
 }
